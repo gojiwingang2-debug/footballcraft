@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>⚽ فوتبال ماینکرفتی</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0d0d2b, #1a1a3e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+        }
+        .app {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 20px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            height: fit-content;
+        }
+        h1 {
+            font-size: 22px;
+            text-align: center;
+            color: #f5c542;
+            text-shadow: 0 0 20px #f5c54244;
+            letter-spacing: 1px;
+        }
+        .sub-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            padding: 10px 0 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .sub-header .user {
+            color: #aab;
+        }
+        .sub-header .coins {
+            color: #f5c542;
+            font-weight: bold;
+        }
+        .btn {
+            background: #2a2a5a;
+            border: none;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: inline-block;
+            margin: 4px 2px;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-primary {
+            background: #f5a623;
+            color: #1a1a2e;
+        }
+        .btn-primary:hover {
+            background: #f7b83a;
+        }
+        .btn-green {
+            background: #27ae60;
+        }
+        .btn-green:hover {
+            background: #2ecc71;
+        }
+        .btn-purple {
+            background: #8e44ad;
+        }
+        .btn-purple:hover {
+            background: #a569bd;
+        }
+        .btn-danger {
+            background: #c0392b;
+        }
+        .btn-danger:hover {
+            background: #e74c3c;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #555;
+        }
+        .btn-sm {
+            padding: 4px 12px;
+            font-size: 11px;
+        }
+        .btn-block {
+            width: 100%;
+            margin: 4px 0;
+        }
+        .tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 12px 0 10px;
+        }
+        .tab {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+            font-weight: 500;
+        }
+        .tab.active {
+            background: #f5a623;
+            color: #1a1a2e;
+            border-color: #f5a623;
+        }
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .card-box {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        .card-box .title {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+        }
+        .card-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 10px 8px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: 0.2s;
+        }
+        .card-item .emoji {
+            font-size: 36px;
+        }
+        .card-item .name {
+            font-weight: 600;
+            font-size: 13px;
+            margin: 4px 0;
+        }
+        .card-item .type {
+            font-size: 10px;
+            padding: 2px 12px;
+            border-radius: 30px;
+            display: inline-block;
+            margin: 3px 0;
+        }
+        .type-gold {
+            background: #f5c542;
+            color: #1a1a2e;
+        }
+        .type-purple {
+            background: #9b59b6;
+            color: #fff;
+        }
+        .type-blue {
+            background: #3498db;
+            color: #fff;
+        }
+        .type-gray {
+            background: #7f8c8d;
+            color: #fff;
+        }
+        .card-item .stats {
+            display: flex;
+            justify-content: space-around;
+            font-size: 11px;
+            margin: 6px 0;
+            color: #ccc;
+        }
+        .card-item img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #f5c542;
+            background: #1a1a2e;
+        }
+        .login-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 28px 20px;
+            max-width: 340px;
+            margin: 30px auto;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .login-box input {
+            width: 90%;
+            padding: 12px 16px;
+            border-radius: 40px;
+            border: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            margin: 6px 0;
+            font-size: 14px;
+        }
+        .login-box input::placeholder {
+            color: #888;
+        }
+        .login-box .error {
+            color: #e74c3c;
+            font-size: 12px;
+            margin: 6px 0;
+        }
+        .login-box .success {
+            color: #2ecc71;
+            font-size: 12px;
+            margin: 6px 0;
+        }
+        .login-box .btn {
+            width: 45%;
+            margin: 6px 4px;
+        }
+        .match-area {
+            background: #0a1a0a;
+            border-radius: 16px;
+            padding: 14px;
+            border: 1px solid #2ecc7155;
+            margin-top: 10px;
+        }
+        .field {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f2a1a;
+            border-radius: 12px;
+            padding: 10px;
+            margin: 8px 0;
+            min-height: 90px;
+        }
+        .goal {
+            width: 40px;
+            height: 55px;
+            border: 3px solid #f5c542;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: #05100a;
+        }
+        .goal.green {
+            border-color: #2ecc71;
+        }
+        .goal.red {
+            border-color: #e74c3c;
+        }
+        .match-center {
+            flex: 1;
+            text-align: center;
+            padding: 0 6px;
+        }
+        .match-center .score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #f5c542;
+        }
+        .turn {
+            font-size: 13px;
+            padding: 4px 14px;
+            border-radius: 30px;
+            display: inline-block;
+            margin: 4px 0;
+        }
+        .turn-you {
+            background: #2ecc7155;
+            color: #2ecc71;
+        }
+        .turn-other {
+            background: #e74c3c55;
+            color: #e74c3c;
+        }
+        .log {
+            background: #0a0a1a;
+            border-radius: 10px;
+            padding: 8px;
+            max-height: 60px;
+            overflow-y: auto;
+            font-size: 11px;
+            margin-top: 6px;
+            text-align: right;
+            color: #aaa;
+        }
+        .log div {
+            padding: 2px 0;
+            border-bottom: 1px solid #1a1a2a;
+        }
+        .online-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+        .online-user {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            border: 1px solid #2ecc7155;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .online-user .dot {
+            color: #2ecc71;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .flex {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        input,
+        select {
+            background: rgba(255, 255, 255, 0.06);
+            border: none;
+            border-radius: 40px;
+            padding: 10px 16px;
+            color: #fff;
+            width: 100%;
+            max-width: 220px;
+            margin: 4px auto;
+            font-size: 13px;
+        }
+        input::placeholder,
+        select {
+            color: #888;
+        }
+        select option {
+            background: #1a1a3e;
+        }
+        .preview-img {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #f5c542;
+            display: none;
+            margin: 6px auto;
+            background: #1a1a2e;
+        }
+        .room-code {
+            font-size: 28px;
+            font-weight: bold;
+            background: #1a1a2e;
+            padding: 6px 20px;
+            border-radius: 12px;
+            letter-spacing: 4px;
+            color: #f5c542;
+            display: inline-block;
+        }
+        .code-box {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 12px;
+            border: 2px dashed #f5c542;
+            margin: 8px 0;
+        }
+        .code-box .code {
+            font-size: 32px;
+            font-weight: bold;
+            color: #f5c542;
+            letter-spacing: 6px;
+        }
+        @media (max-width: 400px) {
+            .grid-cards {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+            .btn {
+                font-size: 11px;
+                padding: 6px 12px;
+            }
+            .tab {
+                font-size: 10px;
+                padding: 4px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+
+        <!-- ====== صفحه ورود ====== -->
+        <div id="loginPage">
+            <h1>⚽ فوتبال ماینکرفتی</h1>
+            <div class="login-box">
+                <h3 style="margin-bottom:12px;">👤 ورود / ثبت‌نام</h3>
+                <input type="text" id="loginUser" placeholder="نام کاربری">
+                <input type="password" id="loginPass" placeholder="رمز عبور">
+                <div id="loginError" class="error"></div>
+                <div id="loginSuccess" class="success"></div>
+                <button class="btn btn-primary" onclick="doRegister()">📝 ثبت‌نام</button>
+                <button class="btn btn-green" onclick="doLogin()">🚪 ورود</button>
+            </div>
+        </div>
+
+        <!-- ====== صفحه بازی ====== -->
+        <div id="gamePage" class="hidden">
+
+            <h1>⚽ فوتبال ماینکرفتی</h1>
+            <div class="sub-header">
+                <span class="user">👤 <span id="dispUser">---</span></span>
+                <span class="coins">💰 <span id="dispCoins">0</span></span>
+            </div>
+
+            <div class="tabs">
+                <span class="tab active" onclick="showTab('home')">🏠 خانه</span>
+                <span class="tab" onclick="showTab('album')">📖 آلبوم</span>
+                <span class="tab" onclick="showTab('team')">👥 تیم</span>
+                <span class="tab" onclick="showTab('online')">🌐 آنلاین</span>
+                <span class="tab" onclick="showTab('redeem')">🎁 دریافت کد</span>
+                <span class="tab" onclick="showTab('admin')">🔑 مدیریت</span>
+            </div>
+
+            <!-- ====== خانه ====== -->
+            <div id="tabHome">
+                <div class="flex">
+                    <button class="btn btn-primary" onclick="openPack()">📦 پک عادی (۵۰)</button>
+                    <button class="btn btn-purple" onclick="openPremiumPack()">⭐ پک طلایی (۱۵۰)</button>
+                </div>
+                <div id="packResult" class="card-box hidden text-center"></div>
+                <div class="card-box text-center">
+                    <span class="type type-gold">طلایی</span>
+                    <span class="type type-purple">بنفش</span>
+                    <span class="type type-blue">آبی</span>
+                    <span class="type type-gray">خاکستری</span>
+                    <div style="margin-top:8px;font-size:13px;color:#aaa;">تعداد کارت‌ها: <span id="cardCount">0</span></div>
+                </div>
+                <button class="btn btn-danger btn-block" onclick="logout()">🚪 خروج</button>
+            </div>
+
+            <!-- ====== آلبوم ====== -->
+            <div id="tabAlbum" class="hidden">
+                <div class="card-box">
+                    <div class="title">📖 آلبوم کارت‌ها</div>
+                    <div id="albumGrid" class="grid-cards"></div>
+                </div>
+            </div>
+
+            <!-- ====== تیم ====== -->
+            <div id="tabTeam" class="hidden">
+                <div class="card-box">
+                    <div class="title">👥 تیم منتخب (۱۱ نفره)</div>
+                    <div id="teamList" class="text-center" style="font-size:13px;"></div>
+                    <div class="flex mt-8">
+                        <button class="btn btn-green" onclick="randomTeam()">🎲 تصادفی</button>
+                        <button class="btn btn-danger" onclick="clearTeam()">🗑️ خالی</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== آنلاین ====== -->
+            <div id="tabOnline" class="hidden">
+                <div class="card-box">
+                    <div class="title">🌐 بازیکنان آنلاین</div>
+                    <div id="onlinePlayers" class="online-list text-center" style="color:#aaa;">در حال بارگذاری...</div>
+                    <div class="flex mt-8">
+                        <button class="btn btn-purple" onclick="playWithBot()">🤖 بازی با ربات</button>
+                    </div>
+                </div>
+                <div class="card-box">
+                    <div class="title">🔗 اتاق بازی</div>
+                    <input type="text" id="roomInput" placeholder="کد ۴ رقمی" maxlength="4">
+                    <div class="flex">
+                        <button class="btn btn-green" onclick="createRoom()">🆕 ساخت اتاق</button>
+                        <button class="btn btn-primary" onclick="joinRoom()">🚪 ورود</button>
+                    </div>
+                    <div id="roomStatus" class="text-center mt-8" style="font-size:13px;"></div>
+                </div>
+                <div id="matchArea" class="match-area hidden">
+                    <div class="text-center" style="font-size:13px;">
+                        <span>نفر اول: <span id="mp1">---</span></span>
+                        <span style="margin:0 8px;">|</span>
+                        <span>نفر دوم: <span id="mp2">---</span></span>
+                    </div>
+                    <div class="field">
+                        <div class="goal green" id="goal1">🥅</div>
+                        <div class="match-center">
+                            <div id="turnIndicator" class="turn turn-you">⏳ نوبت شما</div>
+                            <div class="score"><span id="score1">0</span> - <span id="score2">0</span></div>
+                            <div class="flex" style="justify-content:center;">
+                                <button class="btn btn-primary btn-sm" onclick="shoot()">⚡ شوت</button>
+                                <button class="btn btn-outline btn-sm" onclick="passTurn()">🔄 پایان نوبت</button>
+                            </div>
+                        </div>
+                        <div class="goal red" id="goal2">🥅</div>
+                    </div>
+                    <div class="log" id="matchLog"></div>
+                    <div id="matchResult" class="text-center mt-8"></div>
+                    <button class="btn btn-danger btn-sm btn-block" onclick="leaveRoom()">🚪 خروج</button>
+                </div>
+            </div>
+
+            <!-- ====== دریافت کارت با کد ====== -->
+            <div id="tabRedeem" class="hidden">
+                <div class="card-box">
+                    <div class="title">🎁 دریافت کارت با کد</div>
+                    <p style="font-size:12px;color:#aaa;margin-bottom:8px;">کد ۶ رقمی کارت رو وارد کن و دریافتش کن</p>
+                    <input type="text" id="redeemCode" placeholder="مثلاً A7B3F9" maxlength="6" style="text-transform:uppercase;letter-spacing:4px;">
+                    <button class="btn btn-green btn-block" onclick="redeemCard()">🎁 دریافت کارت</button>
+                    <div id="redeemResult" class="text-center mt-8" style="font-size:13px;"></div>
+                </div>
+                <div class="card-box">
+                    <div class="title">📋 کارت‌های ساخته شده با کد</div>
+                    <div id="createdCodes" style="font-size:12px;color:#aaa;"></div>
+                </div>
+            </div>
+
+            <!-- ====== مدیریت ====== -->
+            <div id="tabAdmin" class="hidden">
+                <div class="card-box">
+                    <div class="title">🔑 مدیریت</div>
+                    <input type="password" id="adminPass" placeholder="رمز مدیریت">
+                    <button class="btn btn-primary" onclick="adminLogin()">ورود</button>
+                    <div id="adminArea" class="hidden mt-8">
+                        <div class="card-box">
+                            <div class="title">➕ ساخت کارت با کد</div>
+                            <input type="text" id="cardName" placeholder="نام بازیکن">
+                            <select id="cardType">
+                                <option value="طلایی">طلایی</option>
+                                <option value="بنفش">بنفش</option>
+                                <option value="آبی">آبی</option>
+                                <option value="خاکستری">خاکستری</option>
+                            </select>
+                            <input type="number" id="cardAtk" placeholder="حمله ۱-۱۰" min="1" max="10" value="5">
+                            <input type="number" id="cardDef" placeholder="دفاع ۱-۱۰" min="1" max="10" value="5">
+                            <input type="number" id="cardCtl" placeholder="کنترل ۱-۱۰" min="1" max="10" value="5">
+                            <input type="file" id="cardImg" accept="image/*" onchange="previewImage(event)">
+                            <img id="imgPreview" class="preview-img">
+                            <button class="btn btn-green btn-block" onclick="createCardWithCode()">🔑 ساخت کارت با کد</button>
+                        </div>
+                        <div id="newCodeResult" class="code-box hidden text-center">
+                            <div style="font-size:12px;color:#aaa;">🎫 کد کارت:</div>
+                            <div class="code" id="generatedCode">----</div>
+                            <div style="font-size:11px;color:#aaa;margin-top:4px;">این کد یک‌بار مصرف است</div>
+                            <button class="btn btn-sm btn-primary" onclick="copyCode()" style="margin-top:6px;">📋 کپی کد</button>
+                        </div>
+                        <button class="btn btn-danger" onclick="resetGame()">🔄 ریست کامل</button>
+                        <button class="btn btn-primary" onclick="addCoins()">💰 +۱۰۰ سکه</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 🔥 اتصال به Supabase
+        // ============================================================
+        const SUPABASE_URL = 'https://bydliexmwiucwglpwglh.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ5ZGxpZXhtd2l1Y3dnbHB3Z2xoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5NjkxMTUsImV4cCI6MjA5OTU0NTExNX0.0ppYlwH52K8Pl4AU6Ez30keMSXwIANN2y0PVUyAwVJk';
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ============================================================
+        // 📦 داده‌ها
+        // ============================================================
+        let currentUser = null;
+        let myCards = [];
+        let team = [];
+        let coins = 100;
+        let allCards = [];
+        let roomChannel = null;
+        let currentRoom = null;
+        let isPlayer1 = false;
+        let selectedImage = null;
+        let lastGeneratedCode = null;
+        let lastGeneratedCard = null;
+
+        // ============================================================
+        // 🃏 کارت‌های پیش‌فرض
+        // ============================================================
+        const defaultCards = [
+            { id: 1, name: 'استیو طلایی', type: 'طلایی', attack: 9, defense: 8, control: 9, emoji: '👑' },
+            { id: 2, name: 'اندردراگون', type: 'طلایی', attack: 10, defense: 9, control: 8, emoji: '🐉' },
+            { id: 3, name: 'هیروبراین', type: 'طلایی', attack: 9, defense: 7, control: 10, emoji: '⚡' },
+            { id: 4, name: 'نچر', type: 'طلایی', attack: 8, defense: 10, control: 7, emoji: '🌿' },
+            { id: 5, name: 'الکس بنفش', type: 'بنفش', attack: 7, defense: 8, control: 8, emoji: '👩' },
+            { id: 6, name: 'جادوگر', type: 'بنفش', attack: 8, defense: 6, control: 9, emoji: '🧙' },
+            { id: 7, name: 'اسلایم', type: 'بنفش', attack: 6, defense: 9, control: 7, emoji: '🟢' },
+            { id: 8, name: 'بلیز', type: 'بنفش', attack: 9, defense: 5, control: 8, emoji: '🔥' },
+            { id: 9, name: 'مگما کیوب', type: 'بنفش', attack: 7, defense: 7, control: 9, emoji: '🧊' },
+            { id: 10, name: 'آیرون گلم', type: 'آبی', attack: 6, defense: 9, control: 5, emoji: '🗿' },
+            { id: 11, name: 'کریپر', type: 'آبی', attack: 5, defense: 7, control: 6, emoji: '💚' },
+            { id: 12, name: 'اسکلتون', type: 'آبی', attack: 7, defense: 5, control: 7, emoji: '💀' },
+            { id: 13, name: 'زامبی', type: 'آبی', attack: 6, defense: 8, control: 4, emoji: '🧟' },
+            { id: 14, name: 'اسپایدر', type: 'آبی', attack: 8, defense: 4, control: 7, emoji: '🕷️' },
+            { id: 15, name: 'ولف', type: 'آبی', attack: 7, defense: 6, control: 6, emoji: '🐺' },
+            { id: 16, name: 'استیو معمولی', type: 'خاکستری', attack: 4, defense: 4, control: 4, emoji: '🧑' },
+            { id: 17, name: 'ویلجر', type: 'خاکستری', attack: 3, defense: 3, control: 5, emoji: '👨‍🌾' },
+            { id: 18, name: 'بچه ویلجر', type: 'خاکستری', attack: 2, defense: 2, control: 3, emoji: '👶' },
+            { id: 19, name: 'مرغ', type: 'خاکستری', attack: 1, defense: 1, control: 2, emoji: '🐔' },
+            { id: 20, name: 'گاو', type: 'خاکستری', attack: 2, defense: 3, control: 1, emoji: '🐄' },
+        ];
+
+        // ============================================================
+        // 🔐 احراز هویت
+        // ============================================================
+        function showError(msg) {
+            document.getElementById('loginError').textContent = msg;
+            document.getElementById('loginSuccess').textContent = '';
+        }
+
+        function showSuccess(msg) {
+            document.getElementById('loginSuccess').textContent = msg;
+            document.getElementById('loginError').textContent = '';
+        }
+
+        async function doRegister() {
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value;
+            if (!user) { showError('نام کاربری را وارد کن'); return; }
+            if (pass.length < 6) { showError('رمز باید حداقل ۶ کاراکتر باشد'); return; }
+
+            const { data, error } = await supabase.auth.signUp({
+                email: user + '@game.com',
+                password: pass
+            });
+
+            if (error) {
+                showError('❌ ' + error.message);
+            } else {
+                showSuccess('✅ ثبت‌نام موفق!');
+                initUser();
+            }
+        }
+
+        async function doLogin() {
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value;
+            if (!user || !pass) { showError('نام کاربری و رمز را وارد کن'); return; }
+
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email: user + '@game.com',
+                password: pass
+            });
+
+            if (error) {
+                showError('❌ ' + error.message);
+            } else {
+                showSuccess('✅ ورود موفق!');
+                initUser();
+            }
+        }
+
+        async function logout() {
+            await supabase.auth.signOut();
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('gamePage').classList.add('hidden');
+            currentUser = null;
+            if (roomChannel) { supabase.removeChannel(roomChannel);
+                roomChannel = null; }
+        }
+
+        // ============================================================
+        // 👤 کاربر
+        // ============================================================
+        async function initUser() {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) return;
+
+            currentUser = user;
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('gamePage').classList.remove('hidden');
+            document.getElementById('dispUser').textContent = user.email.replace('@game.com', '');
+
+            // ایجاد یا بروزرسانی کاربر
+            const { data: existingUser } = await supabase
+                .from('users')
+                .select('*')
+                .eq('id', user.id)
+                .single();
+
+            if (!existingUser) {
+                const starter = defaultCards.slice(0, 5).map(c => ({ ...c, id: Date.now() + Math.random() * 1000 }));
+                await supabase.from('users').insert({
+                    id: user.id,
+                    username: user.email.replace('@game.com', ''),
+                    coins: 100,
+                    cards: starter,
+                    team: starter.slice(0, 3)
+                });
+                myCards = starter;
+                team = starter.slice(0, 3);
+                coins = 100;
+            } else {
+                myCards = existingUser.cards || [];
+                team = existingUser.team || [];
+                coins = existingUser.coins || 100;
+            }
+
+            allCards = defaultCards;
+            updateUI();
+            listenToUser();
+            loadOnline();
+            loadCreatedCodes();
+        }
+
+        async function listenToUser() {
+            if (!currentUser) return;
+            // گوش دادن به تغییرات کاربر (با Realtime)
+            const channel = supabase.channel('user_changes');
+            channel.on('postgres_changes', {
+                event: 'UPDATE',
+                schema: 'public',
+                table: 'users',
+                filter: `id=eq.${currentUser.id}`
+            }, (payload) => {
+                const data = payload.new;
+                myCards = data.cards || [];
+                team = data.team || [];
+                coins = data.coins || 100;
+                updateUI();
+            });
+            channel.subscribe();
+        }
+
+        async function saveUser() {
+            if (!currentUser) return;
+            await supabase
+                .from('users')
+                .update({
+                    coins: coins,
+                    cards: myCards,
+                    team: team
+                })
+                .eq('id', currentUser.id);
+        }
+
+        // ============================================================
+        // 🖥️ UI
+        // ============================================================
+        function updateUI() {
+            document.getElementById('dispCoins').textContent = coins;
+            document.getElementById('cardCount').textContent = myCards.length;
+            renderAlbum();
+            renderTeam();
+        }
+
+        function showTab(tab) {
+            const map = { home: 'tabHome', album: 'tabAlbum', team: 'tabTeam', online: 'tabOnline', redeem: 'tabRedeem',
+                admin: 'tabAdmin' };
+            document.querySelectorAll('[id^="tab"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById(map[tab]).classList.remove('hidden');
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.querySelector(`.tab[onclick*="${tab}"]`).classList.add('active');
+            if (tab === 'online') loadOnline();
+            if (tab === 'redeem') loadCreatedCodes();
+        }
+
+        // ============================================================
+        // 📖 آلبوم
+        // ============================================================
+        function renderAlbum() {
+            const grid = document.getElementById('albumGrid');
+            if (!myCards.length) { grid.innerHTML = '<div class="text-center" style="color:#aaa;">😢 کارتی نداری</div>'; return; }
+            grid.innerHTML = myCards.map(c => {
+                const typeClass = { 'طلایی': 'type-gold', 'بنفش': 'type-purple', 'آبی': 'type-blue',
+                    'خاکستری': 'type-gray' } [c.type] || 'type-gray';
+                const img = c.image ? `<img src="${c.image}">` : `<div class="emoji">${c.emoji || '🧑'}</div>`;
+                return `
+                    <div class="card-item">
+                        ${img}
+                        <div class="name">${c.name}</div>
+                        <span class="type ${typeClass}">${c.type}</span>
+                        <div class="stats">
+                            <span>⚔️${c.attack}</span>
+                            <span>🛡️${c.defense}</span>
+                            <span>🎯${c.control}</span>
+                        </div>
+                        <button class="btn btn-sm btn-primary" onclick="addToTeam(${c.id})">➕ تیم</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // 👥 تیم
+        // ============================================================
+        function renderTeam() {
+            const list = document.getElementById('teamList');
+            if (!team.length) { list.innerHTML = '👥 تیم خالی است'; return; }
+            list.innerHTML = team.map(c =>
+                `<span class="card-item" style="display:inline-block;padding:4px 10px;margin:3px;font-size:12px;">
+                    ${c.emoji||'🧑'} ${c.name}
+                    <button class="btn btn-sm btn-danger" onclick="removeFromTeam(${c.id})" style="padding:0 6px;font-size:10px;">✕</button>
+                </span>`
+            ).join('') + `<div style="margin-top:6px;color:#aaa;font-size:12px;">${11 - team.length} نفر دیگر نیاز است</div>`;
+        }
+
+        function addToTeam(id) {
+            if (team.length >= 11) { alert('⚠️ تیم کامل است'); return; }
+            const card = myCards.find(c => c.id === id);
+            if (card && !team.find(c => c.id === id)) {
+                team.push({ ...card });
+                saveUser();
+            } else { alert('این کارت قبلاً در تیم است'); }
+        }
+
+        function removeFromTeam(id) {
+            team = team.filter(c => c.id !== id);
+            saveUser();
+        }
+
+        function randomTeam() {
+            if (!myCards.length) { alert('کارتی نداری!'); return; }
+            const shuffled = [...myCards].sort(() => 0.5 - Math.random());
+            team = shuffled.slice(0, Math.min(11, shuffled.length));
+            saveUser();
+        }
+
+        function clearTeam() {
+            team = [];
+            saveUser();
+        }
+
+        // ============================================================
+        // 📦 پک
+        // ============================================================
+        function openPack() {
+            if (coins < 50) { alert('سکه کافی نیست!'); return; }
+            coins -= 50;
+            const card = getRandomCard();
+            const newCard = { ...card, id: Date.now() + Math.random() * 1000 };
+            myCards.push(newCard);
+            saveUser();
+            showPackResult(newCard);
+        }
+
+        function openPremiumPack() {
+            if (coins < 150) { alert('سکه کافی نیست!'); return; }
+            coins -= 150;
+            const rare = allCards.filter(c => c.type === 'طلایی' || c.type === 'بنفش');
+            const card = rare.length ? rare[Math.floor(Math.random() * rare.length)] : getRandomCard();
+            const newCard = { ...card, id: Date.now() + Math.random() * 1000 };
+            myCards.push(newCard);
+            saveUser();
+            showPackResult(newCard, true);
+        }
+
+        function getRandomCard() {
+            return allCards[Math.floor(Math.random() * allCards.length)];
+        }
+
+        function showPackResult(card, premium = false) {
+            const el = document.getElementById('packResult');
+            const typeClass = { 'طلایی': 'type-gold', 'بنفش': 'type-purple', 'آبی': 'type-blue', 'خاکستری': 'type-gray' } [
+                card.type
+            ] || 'type-gray';
+            el.classList.remove('hidden');
+            const img = card.image ? `<img src="${card.image}" style="width:80px;height:80px;border-radius:50%;border:2px solid #f5c542;">` :
+                `<div class="emoji" style="font-size:50px;">${card.emoji||'🧑'}</div>`;
+            el.innerHTML = `
+                <h3>${premium ? '⭐' : '🎉'} کارت جدید!</h3>
+                ${img}
+                <div style="font-weight:bold;font-size:16px;">${card.name}</div>
+                <span class="type ${typeClass}">${card.type}</span>
+                <div class="stats" style="display:flex;justify-content:center;gap:12px;margin:6px 0;">
+                    <span>⚔️${card.attack}</span>
+                    <span>🛡️${card.defense}</span>
+                    <span>🎯${card.control}</span>
+                </div>
+            `;
+            setTimeout(() => el.classList.add('hidden'), 5000);
+        }
+
+        // ============================================================
+        // 🔑 سیستم کد یک‌بار مصرف
+        // ============================================================
+        function generateCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return code;
+        }
+
+        async function createCardWithCode() {
+            const name = document.getElementById('cardName').value || 'بازیکن';
+            const type = document.getElementById('cardType').value;
+            const attack = parseInt(document.getElementById('cardAtk').value) || 5;
+            const defense = parseInt(document.getElementById('cardDef').value) || 5;
+            const control = parseInt(document.getElementById('cardCtl').value) || 5;
+
+            const card = {
+                id: Date.now() + Math.random() * 1000,
+                name,
+                type,
+                attack: Math.min(10, Math.max(1, attack)),
+                defense: Math.min(10, Math.max(1, defense)),
+                control: Math.min(10, Math.max(1, control)),
+                emoji: ['👑', '🐉', '⚡', '🌿', '👩', '🧙', '🟢', '🔥', '🧊', '🗿', '💚', '💀', '🧟', '🕷️', '🐺', '🧑', '👨‍🌾', '👶', '🐔',
+                    '🐄'
+                ][Math.floor(Math.random() * 20)],
+                image: selectedImage || null
+            };
+
+            allCards.push(card);
+            const code = generateCode();
+            lastGeneratedCode = code;
+            lastGeneratedCard = card;
+
+            const { error } = await supabase
+                .from('card_codes')
+                .insert({
+                    code: code,
+                    card_data: card,
+                    created_by: currentUser.id
+                });
+
+            if (error) {
+                alert('❌ خطا: ' + error.message);
+                return;
+            }
+
+            document.getElementById('newCodeResult').classList.remove('hidden');
+            document.getElementById('generatedCode').textContent = code;
+
+            document.getElementById('cardName').value = '';
+            document.getElementById('cardAtk').value = '5';
+            document.getElementById('cardDef').value = '5';
+            document.getElementById('cardCtl').value = '5';
+            document.getElementById('imgPreview').style.display = 'none';
+            document.getElementById('imgPreview').src = '';
+            document.getElementById('cardImg').value = '';
+            selectedImage = null;
+
+            loadCreatedCodes();
+            alert('✅ کارت ساخته شد! کد: ' + code);
+        }
+
+        async function redeemCard() {
+            const code = document.getElementById('redeemCode').value.toUpperCase().trim();
+            if (!code || code.length !== 6) {
+                document.getElementById('redeemResult').innerHTML = '<span style="color:#e74c3c;">❌ کد ۶ رقمی وارد کن</span>';
+                return;
+            }
+
+            const { data, error } = await supabase
+                .from('card_codes')
+                .select('*')
+                .eq('code', code)
+                .single();
+
+            if (error || !data) {
+                document.getElementById('redeemResult').innerHTML = '<span style="color:#e74c3c;">❌ کد نامعتبر</span>';
+                return;
+            }
+
+            if (data.used) {
+                document.getElementById('redeemResult').innerHTML =
+                '<span style="color:#e74c3c;">❌ این کد قبلاً استفاده شده</span>';
+                return;
+            }
+
+            if (data.created_by === currentUser.id) {
+                document.getElementById('redeemResult').innerHTML =
+                    '<span style="color:#f5c542;">⚠️ این کد مال خودته! نمی‌تونی خودت استفاده کنی</span>';
+                return;
+            }
+
+            const card = data.card_data;
+            const newCard = { ...card, id: Date.now() + Math.random() * 1000 };
+            myCards.push(newCard);
+            await saveUser();
+
+            await supabase
+                .from('card_codes')
+                .update({ used: true, used_by: currentUser.id })
+                .eq('code', code);
+
+            document.getElementById('redeemResult').innerHTML = `
+                <span style="color:#2ecc71;">✅ کارت <b>${card.name}</b> دریافت شد!</span>
+                <div style="margin-top:4px;font-size:12px;color:#aaa;">${card.type} | ⚔️${card.attack} 🛡️${card.defense} 🎯${card.control}</div>
+            `;
+            document.getElementById('redeemCode').value = '';
+            updateUI();
+            loadCreatedCodes();
+        }
+
+        async function loadCreatedCodes() {
+            if (!currentUser) return;
+            const { data, error } = await supabase
+                .from('card_codes')
+                .select('*')
+                .eq('created_by', currentUser.id)
+                .order('created_at', { ascending: false })
+                .limit(10);
+
+            const container = document.getElementById('createdCodes');
+            if (!data || data.length === 0) {
+                container.innerHTML = '📭 هنوز کدی نساختی';
+                return;
+            }
+
+            container.innerHTML = data.map(item => {
+                const status = item.used ?
+                    `<span style="color:#e74c3c;">❌ استفاده شده</span>` :
+                    `<span style="color:#2ecc71;">✅ فعال</span>`;
+                return `<div style="padding:4px 0;border-bottom:1px solid #222;">${item.code} → ${item.card_data.name} ${status}</div>`;
+            }).join('');
+        }
+
+        function copyCode() {
+            const code = document.getElementById('generatedCode').textContent;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(code).then(() => {
+                    alert('✅ کد کپی شد: ' + code);
+                });
+            } else {
+                const input = document.createElement('input');
+                input.value = code;
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand('copy');
+                document.body.removeChild(input);
+                alert('✅ کد کپی شد: ' + code);
+            }
+        }
+
+        // ============================================================
+        // 📸 آپلود عکس
+        // ============================================================
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedImage = e.target.result;
+                const preview = document.getElementById('imgPreview');
+                preview.src = selectedImage;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ============================================================
+        // 🔑 مدیریت
+        // ============================================================
+        function adminLogin() {
+            const pass = document.getElementById('adminPass').value;
+            if (pass === '4534') {
+                document.getElementById('adminArea').classList.remove('hidden');
+                alert('✅ ورود موفق');
+            } else {
+                alert('❌ رمز اشتباه');
+            }
+        }
+
+        function resetGame() {
+            if (!confirm('همه چیز ریست میشه! مطمئنی؟')) return;
+            myCards = [];
+            team = [];
+            coins = 100;
+            saveUser();
+            updateUI();
+        }
+
+        function addCoins() {
+            coins += 100;
+            saveUser();
+            updateUI();
+        }
+
+        // ============================================================
+        // 🌐 آنلاین
+        // ============================================================
+        async function loadOnline() {
+            const { data, error } = await supabase
+                .from('users')
+                .select('id, username')
+                .neq('id', currentUser.id);
+
+            const container = document.getElementById('onlinePlayers');
+            if (!data || data.length === 0) {
+                container.innerHTML = '😴 کسی آنلاین نیست';
+                return;
+            }
+
+            container.innerHTML = data.map(user =>
+                `<div class="online-user">
+                    ${user.username} <span class="dot">●</span>
+                    <button class="btn btn-sm btn-primary" onclick="challenge('${user.id}','${user.username}')">⚔️</button>
+                </div>`
+            ).join('');
+        }
+
+        async function challenge(uid, name) {
+            if (team.length < 5) { alert('حداقل ۵ بازیکن تیمت بذار'); return; }
+            if (!confirm(`آیا به ${name} چالش می‌دی؟`)) return;
+
+            const roomId = String(Math.floor(1000 + Math.random() * 9000));
+            document.getElementById('roomInput').value = roomId;
+
+            await supabase.from('rooms').insert({
+                id: roomId,
+                p1: currentUser.id,
+                p1_name: currentUser.email.replace('@game.com', ''),
+                p2: uid,
+                p2_name: name,
+                log: ['🔥 چالش شروع شد!']
+            });
+
+            alert(`✅ چالش به ${name} فرستاده شد! کد: ${roomId}`);
+            joinRoom(roomId);
+        }
+
+        async function createRoom() {
+            if (team.length < 5) { alert('حداقل ۵ بازیکن تیمت بذار'); return; }
+
+            const roomId = String(Math.floor(1000 + Math.random() * 9000));
+            document.getElementById('roomInput').value = roomId;
+
+            await supabase.from('rooms').insert({
+                id: roomId,
+                p1: currentUser.id,
+                p1_name: currentUser.email.replace('@game.com', ''),
+                log: ['🆕 اتاق ساخته شد']
+            });
+
+            document.getElementById('roomStatus').innerHTML = `✅ کد اتاق: <span class="room-code">${roomId}</span>`;
+            joinRoom(roomId);
+        }
+
+        function joinRoom(roomId) {
+            if (roomChannel) {
+                supabase.removeChannel(roomChannel);
+            }
+
+            currentRoom = roomId;
+            roomChannel = supabase.channel(`room:${roomId}`);
+
+            roomChannel.on('postgres_changes', {
+                event: 'UPDATE',
+                schema: 'public',
+                table: 'rooms',
+                filter: `id=eq.${roomId}`
+            }, (payload) => {
+                updateRoomUI(payload.new);
+            });
+
+            roomChannel.subscribe();
+
+            document.getElementById('matchArea').classList.remove('hidden');
+            document.getElementById('roomStatus').innerHTML = `✅ وارد اتاق <span class="room-code">${roomId}</span> شدید`;
+
+            // دریافت اطلاعات اولیه اتاق
+            supabase.from('rooms').select('*').eq('id', roomId).single()
+                .then(({ data }) => {
+                    if (data) updateRoomUI(data);
+                });
+        }
+
+        function updateRoomUI(data) {
+            document.getElementById('mp1').textContent = data.p1_name || '---';
+            document.getElementById('mp2').textContent = data.p2_name || '---';
+            document.getElementById('score1').textContent = data.score1 || 0;
+            document.getElementById('score2').textContent = data.score2 || 0;
+
+            const turn = data.turn || 0;
+            const isP1 = data.p1 === currentUser.id;
+            const myTurn = (turn === 0 && isP1) || (turn === 1 && !isP1);
+
+            const ti = document.getElementById('turnIndicator');
+            if (myTurn && !data.game_over) {
+                ti.textContent = '⏳ نوبت شما';
+                ti.className = 'turn turn-you';
+            } else if (!data.game_over) {
+                ti.textContent = `⏳ نوبت ${turn===0?'نفر اول':'نفر دوم'}`;
+                ti.className = 'turn turn-other';
+            } else {
+                ti.textContent = '🏁 پایان';
+                ti.className = 'turn';
+            }
+
+            const log = document.getElementById('matchLog');
+            if (data.log) {
+                log.innerHTML = data.log.slice(-5).map(l => `<div>${l}</div>`).join('');
+            }
+
+            document.getElementById('matchResult').innerHTML = data.game_over ?
+                `<h3>🏆 برنده: ${data.winner||'نامشخص'}</h3>` : '';
+        }
+
+        async function shoot() {
+            if (!currentRoom || !roomChannel) return;
+
+            const { data: room } = await supabase
+                .from('rooms')
+                .select('*')
+                .eq('id', currentRoom)
+                .single();
+
+            if (!room || room.game_over) return;
+
+            const isP1 = room.p1 === currentUser.id;
+            const turn = room.turn || 0;
+            const myTurn = (turn === 0 && isP1) || (turn === 1 && !isP1);
+            if (!myTurn) { alert('نوبت تو نیست'); return; }
+            if (!team.length) { alert('تیمت خالی'); return; }
+
+            const power = team.reduce((s, c) => s + c.attack + c.control, 0) / 2 + Math.random() * 10;
+            const isGoal = power > 15 + Math.random() * 15;
+
+            let logMsg = (currentUser.email.replace('@game.com', '')) + ' شوت کرد!';
+            if (isGoal) {
+                if (isP1) { room.score1 = (room.score1 || 0) + 1; } else { room.score2 = (room.score2 || 0) + 1; }
+                logMsg += ` ⚽ گل! (${room.score1}-${room.score2})`;
+            } else {
+                logMsg += ` ❌ گل نشد`;
+            }
+
+            let gameOver = false,
+                winner = null;
+            if (room.score1 >= 5) { gameOver = true;
+                winner = room.p1_name; }
+            if (room.score2 >= 5) { gameOver = true;
+                winner = room.p2_name; }
+
+            room.turn = turn === 0 ? 1 : 0;
+            if (!room.log) room.log = [];
+            room.log.push(logMsg + (gameOver ? ' 🏆 پایان!' : ''));
+
+            await supabase
+                .from('rooms')
+                .update({
+                    score1: room.score1,
+                    score2: room.score2,
+                    turn: room.turn,
+                    log: room.log,
+                    game_over: gameOver,
+                    winner: winner
+                })
+                .eq('id', currentRoom);
+
+            if (gameOver && winner === currentUser.email.replace('@game.com', '')) {
+                coins += 50;
+                await saveUser();
+                alert('🎉 برنده شدی! +۵۰ سکه');
+            }
+        }
+
+        async function passTurn() {
+            if (!currentRoom || !roomChannel) return;
+
+            const { data: room } = await supabase
+                .from('rooms')
+                .select('*')
+                .eq('id', currentRoom)
+                .single();
+
+            if (!room || room.game_over) return;
+
+            const isP1 = room.p1 === currentUser.id;
+            const turn = room.turn || 0;
+            const myTurn = (turn === 0 && isP1) || (turn === 1 && !isP1);
+            if (!myTurn) { alert('نوبت تو نیست'); return; }
+
+            await supabase
+                .from('rooms')
+                .update({ turn: turn === 0 ? 1 : 0 })
+                .eq('id', currentRoom);
+        }
+
+        function leaveRoom() {
+            if (roomChannel) {
+                supabase.removeChannel(roomChannel);
+                roomChannel = null;
+            }
+            currentRoom = null;
+            document.getElementById('matchArea').classList.add('hidden');
+            document.getElementById('roomStatus').innerHTML = '';
+        }
+
+        // ============================================================
+        // 🤖 ربات (ساده)
+        // ============================================================
+        async function playWithBot() {
+            if (team.length < 5) { alert('حداقل ۵ بازیکن تیمت بذار'); return; }
+
+            const roomId = 'BOT' + String(Math.floor(100 + Math.random() * 900));
+
+            await supabase.from('rooms').insert({
+                id: roomId,
+                p1: currentUser.id,
+                p1_name: currentUser.email.replace('@game.com', ''),
+                p2: 'BOT',
+                p2_name: '🤖 ربات',
+                is_bot: true,
+                log: ['🤖 ربات وارد شد']
+            });
+
+            document.getElementById('roomStatus').innerHTML = '✅ بازی با ربات شروع شد!';
+            document.getElementById('matchArea').classList.remove('hidden');
+            joinRoom(roomId);
+
+            // ربات بعد از ۱ ثانیه شروع به بازی میکنه
+            setTimeout(() => botPlay(roomId), 1500);
+        }
+
+        async function botPlay(roomId) {
+            const { data: room } = await supabase
+                .from('rooms')
+                .select('*')
+                .eq('id', roomId)
+                .single();
+
+            if (!room || room.game_over || room.turn !== 1) return;
+
+            const botTeam = defaultCards.slice(0, 5);
+            const power = botTeam.reduce((s, c) => s + c.attack + c.control, 0) / 2 + Math.random() * 10;
+            const isGoal = power > 15 + Math.random() * 15;
+
+            let logMsg = '🤖 ربات شوت کرد!';
+            if (isGoal) {
+                room.score2 = (room.score2 || 0) + 1;
+                logMsg += ` ⚽ گل! (${room.score1}-${room.score2})`;
+            } else {
+                logMsg += ` ❌ گل نشد`;
+            }
+
+            let gameOver = false,
+                winner = null;
+            if (room.score2 >= 5) { gameOver = true;
+                winner = '🤖 ربات'; }
+            if (room.score1 >= 5) { gameOver = true;
+                winner = room.p1_name; }
+
+            room.turn = 0;
+            if (!room.log) room.log = [];
+            room.log.push(logMsg + (gameOver ? ' 🏆 پایان!' : ''));
+
+            await supabase
+                .from('rooms')
+                .update({
+                    score1: room.score1,
+                    score2: room.score2,
+                    turn: room.turn,
+                    log: room.log,
+                    game_over: gameOver,
+                    winner: winner
+                })
+                .eq('id', roomId);
+
+            if (gameOver) {
+                if (winner === room.p1_name) {
+                    coins += 50;
+                    await saveUser();
+                    alert('🎉 برنده شدی! +۵۰ سکه');
+                } else {
+                    alert('😢 ربات برنده شد');
+                }
+            } else {
+                setTimeout(() => botPlay(roomId), 1500);
+            }
+        }
+
+        // ============================================================
+        // 🚀 شروع
+        // ============================================================
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                initUser();
+            } else {
+                document.getElementById('loginPage').classList.remove('hidden');
+                document.getElementById('gamePage').classList.add('hidden');
+            }
+        }
+
+        supabase.auth.onAuthStateChange((event, session) => {
+            if (session) {
+                initUser();
+            }
+        });
+
+        checkAuth();
+        console.log('⚽ فوتبال ماینکرفتی با Supabase شروع شد!');
+    </script>
+</body>
+</html>
